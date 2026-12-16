@@ -1,0 +1,195 @@
+// Builds the furstmedia.live site into ./site (what gets uploaded to Cloudflare Pages).
+//   node tools/build.mjs
+// - Wraps each src/pages/*.html body in the shared top bar, drop-down menu and footer.
+// - Copies static/ (styles, icons, verification file) to the site root.
+// - Copies the Story Behind the Story site from C:/Users/furst/harvey-radio/website into /story/,
+//   rewriting its root links (/blog/, /style.css, /#episodes ...) to live under /story/.
+//   Its comments API stays at /api/ and keeps using the same D1 database.
+// - Writes the Pages worker (_worker.js/): old Story addresses redirect to /story/..., /api/ -> comments.
+// Kupuna Tech Hui is NOT built here: Cloudflare sends furstmedia.live/kupuna* to the kupuna-tech-hui Worker.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = path.join(ROOT, "site");
+const STORY_SRC = process.env.STORY_SRC || "C:/Users/furst/harvey-radio/website";
+const SITE = "https://furstmedia.live";
+const PHONE = "808-756-5848";
+const EMAIL = "admin@furstmedia.live";
+const YT = "https://www.youtube.com/@furstmedia1954";
+
+// ---- the menu (edit here; every page picks it up) ----
+const MENU = [
+  { title: "AI for Business", items: [
+    ["Local AI Help", "/ai/"],
+    ["Websites & Automation", "/ai/websites/"],
+    ["Island Pricing", "/ai/pricing/"],
+  ]},
+  { title: "HighLevel Marketing", items: [
+    ["What HighLevel Does", "/highlevel/"],
+    ["Done-For-You Setup", "/highlevel/setup/"],
+    ["Training & Coaching", "/highlevel/training/"],
+  ]},
+  { title: "Story Behind the Story", items: [
+    ["Latest Videos", "/videos/"],
+    ["Blog", "/story/blog/"],
+    ["YouTube Channel", YT],
+  ]},
+  { title: "Kupuna Tech Hui", items: [
+    ["About the Hui", "/kupuna/"],
+    ["Workshops", "/kupuna/zoom"],
+    ["Sign Up", "/kupuna/#signup"],
+  ]},
+  { title: "About", items: [
+    ["Meet James", "/about/"],
+    ["Contact", "/contact/"],
+  ]},
+];
+
+// ---- pages: [source file, url path, title, description] ----
+const PAGES = [
+  ["home.html", "/", "Furst Media Live — Local AI & Marketing for Big Island Small Businesses",
+    "Big-business AI and HighLevel marketing skills for Puna and Hilo small businesses, at local island prices."],
+  ["ai.html", "/ai/", "Local AI Help for Small Businesses | Furst Media Live",
+    "Hands-on AI help for Pāhoa, Keaʻau and Hilo businesses: review replies, quotes, follow-up and posts. Free 30-minute sit-down."],
+  ["ai-websites.html", "/ai/websites/", "Websites & Automation | Furst Media Live",
+    "Fast, simple websites and automations for Big Island small businesses."],
+  ["ai-pricing.html", "/ai/pricing/", "Island Pricing | Furst Media Live",
+    "Island-friendly pricing for AI help, websites and HighLevel marketing. Ask for a free quote."],
+  ["highlevel.html", "/highlevel/", "What HighLevel Does | Furst Media Live",
+    "HighLevel puts leads, follow-up, booking, reviews and texting in one place for a small business."],
+  ["highlevel-setup.html", "/highlevel/setup/", "Done-For-You HighLevel Setup | Furst Media Live",
+    "Let Furst Media Live set up HighLevel for your business: funnels, forms, calendars and automations."],
+  ["highlevel-training.html", "/highlevel/training/", "HighLevel Training & Coaching | Furst Media Live",
+    "Learn to run HighLevel yourself with patient, local, plain-English coaching."],
+  ["videos.html", "/videos/", "Latest Videos — Story Behind the Story | Furst Media Live",
+    "The newest episodes of Story Behind the Story: true history, told radio-style."],
+  ["about.html", "/about/", "Meet James Furst | Furst Media Live",
+    "Army medic, radio host, IT pro since 1980 — now bringing AI and marketing skills to Big Island businesses."],
+  ["contact.html", "/contact/", "Contact & Free Quote | Furst Media Live",
+    `Call ${PHONE} or email ${EMAIL} for a free quote.`],
+];
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+function menuHtml(current) {
+  const groups = MENU.map((g) => {
+    const isCur = g.items.some(([, href]) => href === current);
+    const links = g.items.map(([label, href]) => {
+      const ext = href.startsWith("http");
+      return `<li><a href="${href}"${href === current ? ' aria-current="page"' : ""}${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}${ext ? " ↗" : ""}</a></li>`;
+    }).join("");
+    return `<li><button class="top${isCur ? " current" : ""}" aria-haspopup="true" aria-expanded="false">${esc(g.title)}</button><ul class="drop">${links}</ul></li>`;
+  }).join("");
+  return `<nav class="menubar" aria-label="Main menu"><button class="menu-toggle" aria-expanded="false">☰ Menu</button><ul>${groups}</ul></nav>`;
+}
+
+function layout({ title, desc, url, body }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${SITE}${url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITE}${url}">
+<meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Furst Media .Live logo: Big-business AI and marketing skills at local island prices">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/logo-160.png" width="160" height="160" alt=""><b>FURST MEDIA <span>.LIVE</span></b><small>Pāhoa, Hawaiʻi</small></a>
+  <span class="spacer"></span>
+  <a class="btn btn-sun" href="/contact/">Get a Free Quote</a>
+</header>
+${menuHtml(url)}
+<main id="main">
+${body.trim()}
+</main>
+<footer class="foot">
+  <span>© ${new Date().getFullYear()} FURSTMEDIA LIVE LLC · Pāhoa, Hawaiʻi</span>
+  <span><a href="tel:+18087565848">${PHONE}</a> · <a href="mailto:${EMAIL}">${EMAIL}</a></span>
+</footer>
+<script src="/nav.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function fill(text) {
+  return text.replaceAll("{{PHONE}}", PHONE).replaceAll("{{EMAIL}}", EMAIL).replaceAll("{{YT}}", YT);
+}
+
+function copyDir(src, dest, filter = () => true) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, e.name), d = path.join(dest, e.name);
+    if (!filter(s, e)) continue;
+    if (e.isDirectory()) copyDir(s, d, filter); else fs.copyFileSync(s, d);
+  }
+}
+
+// Story pages used root paths; move them under /story/ (but leave /api/ alone).
+function rewriteStory(html) {
+  return html
+    .replace(/(href|src|action)="\/(?!\/|api\/|story\/)/g, '$1="/story/')
+    .replace(/(["'(])https:\/\/furstmedia\.live\/(?!api\/|story\/|kupuna)/g, "$1https://furstmedia.live/story/")
+    .replace(/\bjim@furstmedia\.live\b/g, EMAIL); // one public contact address site-wide
+}
+
+// ---------------- build ----------------
+fs.rmSync(OUT, { recursive: true, force: true }); // only ever ./site, which this script owns
+fs.mkdirSync(OUT, { recursive: true });
+copyDir(path.join(ROOT, "static"), OUT);
+
+for (const [file, url, title, desc] of PAGES) {
+  const body = fill(fs.readFileSync(path.join(ROOT, "src/pages", file), "utf8"));
+  const dir = path.join(OUT, url);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), layout({ title, desc, url, body }));
+}
+
+// 404 page in the new design
+fs.writeFileSync(path.join(OUT, "404.html"), layout({
+  title: "Page not found | Furst Media Live", desc: "That page isn't here.", url: "/404",
+  body: `<section class="hero"><p class="eyebrow">404</p><h1>That page isn't here.</h1>
+<p class="lead">It may have moved when the site was redesigned. Try the menu above, or head home.</p>
+<div class="actions"><a class="btn btn-sun" href="/">Go to the home page</a><a class="btn btn-line" style="color:#fff;border-color:#fff" href="/story/">Story Behind the Story</a></div></section>`,
+}));
+
+// Story Behind the Story -> /story/
+if (!fs.existsSync(STORY_SRC)) throw new Error(`Story site not found at ${STORY_SRC}`);
+const storyOut = path.join(OUT, "story");
+copyDir(STORY_SRC, storyOut, (s, e) => !(e.isFile() && ["_worker.js", "robots.txt", "sitemap.xml", "404.html"].includes(e.name) && path.dirname(s) === path.resolve(STORY_SRC)));
+for (const f of walk(storyOut)) if (f.endsWith(".html")) fs.writeFileSync(f, rewriteStory(fs.readFileSync(f, "utf8")));
+function* walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) yield* walk(p); else yield p; } }
+
+// Pages worker: the Story comments API (unchanged file) + redirects for old addresses.
+const wdir = path.join(OUT, "_worker.js");
+fs.mkdirSync(wdir, { recursive: true });
+fs.copyFileSync(path.join(STORY_SRC, "_worker.js"), path.join(wdir, "comments.js"));
+fs.copyFileSync(path.join(ROOT, "src/worker.js"), path.join(wdir, "index.js"));
+
+// SEO files
+// /kupuna/ pages are served by the kupuna-tech-hui Worker (a route on this zone), not by this build.
+const urls = [...PAGES.map((p) => p[1]), "/story/", "/story/blog/", "/story/comment/", "/kupuna/", "/kupuna/zoom", "/kupuna/checklist"];
+const today = new Date().toISOString().slice(0, 10);
+fs.writeFileSync(path.join(OUT, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n") + `\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nDisallow: /story/admin/\nDisallow: /kupuna/api/\nSitemap: ${SITE}/sitemap.xml\n`);
+
+console.log(`Built ${PAGES.length} pages + Story site -> ${OUT}`);
