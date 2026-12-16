@@ -39,6 +39,36 @@ export default {
     }
 
     if (p.startsWith("/api/")) return comments.fetch(request, env, ctx);
+    if (p.startsWith("/labs/media/") && p.endsWith(".mp4")) return serveVideo(request, env);
     return env.ASSETS.fetch(request);
   },
 };
+
+// Labs videos: static assets come back whole (200) even when the browser asks for a byte range,
+// and iPhone/iPad Safari won't play a video without proper 206 partial responses. Slice it here.
+async function serveVideo(request, env) {
+  const asset = await env.ASSETS.fetch(new Request(request.url, { method: "GET" }));
+  if (!asset.ok) return asset;
+  const headers = new Headers(asset.headers);
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Content-Type", "video/mp4");
+  headers.set("Cache-Control", "public, max-age=86400");
+  const range = request.headers.get("Range");
+  if (!range) {
+    return new Response(request.method === "HEAD" ? null : asset.body, { status: 200, headers });
+  }
+  const buf = await asset.arrayBuffer();
+  const size = buf.byteLength;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  let start, end;
+  if (m && m[1] !== "") { start = Number(m[1]); end = m[2] !== "" ? Math.min(Number(m[2]), size - 1) : size - 1; }
+  else if (m && m[2] !== "") { start = Math.max(size - Number(m[2]), 0); end = size - 1; } // "bytes=-500" = last 500
+  if (start === undefined || start > end || start >= size) {
+    headers.set("Content-Range", `bytes */${size}`);
+    headers.delete("Content-Length");
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(request.method === "HEAD" ? null : buf.slice(start, end + 1), { status: 206, headers });
+}

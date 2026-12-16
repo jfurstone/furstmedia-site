@@ -1,0 +1,27 @@
+{
+  "_howto": [
+    "Furst Media Live Labs for Everyone: free how-to videos for the public, at furstmedia.live/labs/.",
+    "To post a new video:",
+    "  1. Put the MP4 (under 25 MB) and a 1280x720 JPG thumbnail in labs/media/, named <slug>.mp4 and <slug>.jpg.",
+    "  2. Add an entry at the TOP of the videos list below (newest first). The newest one is shown at /labs/.",
+    "  3. Build, preview, then deploy (see README / project memory).",
+    "Bigger than 25 MB? Upload it to YouTube instead and use \"youtube\": \"<video id>\" in place of the file."
+  ],
+  "videos": [
+    {
+      "slug": "virus-warning-is-fake",
+      "title": "That Virus Warning Is Fake",
+      "series": "Safe Computing · Episode 1",
+      "date": "2026-12-12",
+      "length": "2:42",
+      "summary": "A scary pop-up says your computer is infected and tells you to call a number. It's a scam. Here's how to spot it and close it safely.",
+      "points": [
+        "Four signs a virus warning is fake",
+        "Close it with Ctrl + W or Alt + F4, not the buttons on the page",
+        "Still stuck? Ctrl + Shift + Esc, then End task",
+        "Already called the number? What to do right away"
+      ],
+      "credit": "Music: “Easy Lemon” Kevin MacLeod (incompetech.com), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>."
+    }
+  ]
+}

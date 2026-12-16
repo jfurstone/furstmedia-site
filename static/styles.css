@@ -186,6 +186,44 @@ p { margin: 0 0 .6rem; line-height: 1.5; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .media-col { min-height: 0; height: 100%; display: flex; align-items: center; }
 
+/* ---------- Furst Media Live Labs for Everyone (/labs/): one dark-blue panel, words left, player right ---------- */
+.labs {
+  grid-template-columns: 1fr 1.3fr; align-items: stretch;
+  background: linear-gradient(140deg, var(--ink) 0%, var(--ink-2) 60%, #163f80 100%); color: #e8f3f9;
+  border: 1px solid rgba(143,208,245,.22); border-top: 5px solid var(--sun); border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(10,35,80,.35); padding: clamp(1rem, 2.6vh, 2rem) clamp(1.1rem, 2.6vw, 2.2rem);
+}
+.labs-info { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.labs-tag { margin: 0 0 .5rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .82rem; color: var(--sun); }
+.labs-tag span { color: var(--sky); font-weight: 600; }
+.labs .eyebrow { color: var(--sky); }
+.labs h1 { color: #fff; margin: .2rem 0 .5rem; }
+.labs .lead { color: var(--sky-2); }
+.labs-points { margin: .2rem 0 .8rem; padding-left: 1.2rem; color: #c9ddec; }
+.labs-points li { margin: .25rem 0; line-height: 1.35; }
+.labs-points li::marker { color: var(--sun); }
+.labs-more { border-top: 1px solid rgba(143,208,245,.22); padding-top: .7rem; min-height: 0; overflow: auto; }
+.labs-more h2 { color: var(--sky); font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 .4rem; }
+.labs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.labs-list a {
+  display: flex; flex-direction: column; text-decoration: none; padding: .45rem .8rem; border-radius: 10px;
+  background: rgba(143,208,245,.10); border-left: 4px solid transparent; color: #fff;
+}
+.labs-list a:hover, .labs-list a:focus { background: rgba(143,208,245,.2); }
+.labs-list a[aria-current="page"] { border-left-color: var(--sun); }
+.labs-list small { color: #a9c4da; }
+.labs-ask { margin: auto 0 0; padding-top: .7rem; color: #c9ddec; font-size: .95rem; }
+.labs-ask a, .labs figcaption a { color: var(--sun); }
+.labs .media-col { flex-direction: column; justify-content: center; }
+.labs-player { margin: 0; width: 100%; }
+.labs-player .video { box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.video video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
+.labs figcaption { margin-top: .5rem; font-size: .8rem; color: #a9c4da; }
+@media (max-width: 900px) {
+  .labs .media-col { order: -1; height: auto; }   /* phones: the video first, then the words */
+  .labs-info { overflow: visible; }
+}
+
 .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem 1.2rem; margin: .4rem 0 .8rem; }
 /* facts tiles and quote boxes sit inside the dark cards */
 .facts div { background: rgba(143,208,245,.10); border: 1px solid rgba(143,208,245,.22); border-radius: 10px; padding: .6rem .8rem; }

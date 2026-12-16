@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "site");
@@ -40,6 +41,10 @@ const MENU = [
     ["About the Hui", "/kupuna/"],
     ["Workshops", "/kupuna/zoom"],
     ["Sign Up", "/kupuna/#signup"],
+  ]},
+  { title: "Labs for Everyone", items: [
+    ["All Lab Videos", "/labs/"],
+    ["Ask a Tech Question", "/contact/#tech"], // the #tech keeps About (not Labs) lit on the contact page
   ]},
   { title: "About", items: [
     ["Meet James", "/about/"],
@@ -75,7 +80,8 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, 
 
 function menuHtml(current) {
   const groups = MENU.map((g) => {
-    const isCur = g.items.some(([, href]) => href === current);
+    // A group is "current" on its own pages and below them (e.g. /labs/<video>/ lights up Labs).
+    const isCur = g.items.some(([, href]) => href === current || (href.length > 1 && !href.startsWith("http") && current.startsWith(href)));
     const links = g.items.map(([label, href]) => {
       const ext = href.startsWith("http");
       return `<li><a href="${href}"${href === current ? ' aria-current="page"' : ""}${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}${ext ? " ↗" : ""}</a></li>`;
@@ -85,7 +91,7 @@ function menuHtml(current) {
   return `<nav class="menubar" aria-label="Main menu"><button class="menu-toggle" aria-expanded="false">☰ Menu</button><ul>${groups}</ul></nav>`;
 }
 
-function layout({ title, desc, url, body }) {
+function layout({ title, desc, url, body, image }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -98,10 +104,13 @@ function layout({ title, desc, url, body }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${url}">
-<meta property="og:image" content="${SITE}/og-image.png">
+${image ? `<meta property="og:image" content="${SITE}${image}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="${esc(title)}">` : `<meta property="og:image" content="${SITE}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Furst Media .Live logo: Big-business AI and marketing skills at local island prices">
+<meta property="og:image:alt" content="The Furst Media .Live logo: Big-business AI and marketing skills at local island prices">`}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -171,6 +180,58 @@ for (const [file, url, title, desc] of PAGES) {
   fs.writeFileSync(path.join(dir, "index.html"), layout({ title, desc, url, body }));
 }
 
+// ---- Furst Media Live Labs for Everyone: /labs/ (newest video) + /labs/<slug>/ per video ----
+// The list is labs/videos.json (newest first); the MP4s and thumbnails live in labs/media/ (not in git).
+const LABS = JSON.parse(fs.readFileSync(path.join(ROOT, "labs/videos.json"), "utf8")).videos;
+const LABS_MEDIA = path.join(ROOT, "labs/media");
+const PAGES_FILE_LIMIT = 25 * 1024 * 1024; // Cloudflare Pages refuses files over 25 MiB
+const labUrls = [];
+// Media addresses carry a short fingerprint of the file (?v=...), so a re-rendered video or thumbnail
+// with the same name is fetched fresh instead of the old copy browsers and Cloudflare have cached.
+const media = (slug, ext) => {
+  const hash = crypto.createHash("sha1").update(fs.readFileSync(path.join(LABS_MEDIA, `${slug}.${ext}`))).digest("hex").slice(0, 10);
+  return `/labs/media/${slug}.${ext}?v=${hash}`;
+};
+fs.mkdirSync(path.join(OUT, "labs/media"), { recursive: true });
+for (const v of LABS) {
+  for (const ext of v.youtube ? ["jpg"] : ["mp4", "jpg"]) {
+    const src = path.join(LABS_MEDIA, `${v.slug}.${ext}`);
+    if (!fs.existsSync(src)) throw new Error(`Labs: missing ${src}`);
+    if (fs.statSync(src).size > PAGES_FILE_LIMIT) throw new Error(`Labs: ${src} is over 25 MB. Put it on YouTube and use "youtube": "<id>" instead.`);
+    fs.copyFileSync(src, path.join(OUT, "labs/media", `${v.slug}.${ext}`));
+  }
+}
+function labsBody(v) {
+  const player = v.youtube
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+    : `<video controls preload="metadata" playsinline poster="${media(v.slug, "jpg")}"><source src="${media(v.slug, "mp4")}" type="video/mp4">Your browser can't play this video. <a href="${media(v.slug, "mp4")}">Download it</a> instead.</video>`;
+  const list = LABS.map((o) => `<li><a href="/labs/${o.slug}/"${o.slug === v.slug ? ' aria-current="page"' : ""}><b>${esc(o.title)}</b><small>${esc(o.series)} · ${esc(o.length)}</small></a></li>`).join("");
+  return `<section class="labs split">
+  <div class="labs-info">
+    <p class="labs-tag">Furst Media Live Labs <span>for Everyone</span></p>
+    <p class="eyebrow">${esc(v.series)} · ${esc(v.length)}</p>
+    <h1>${esc(v.title)}</h1>
+    <p class="lead">${esc(v.summary)}</p>
+    <ul class="labs-points">${v.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+    <div class="labs-more"><h2>All lab videos</h2><ul class="labs-list">${list}</ul></div>
+    <p class="labs-ask">Free to watch and share. Stuck on something? <a href="/contact/">Ask a tech question</a>.</p>
+  </div>
+  <div class="media-col">
+    <figure class="labs-player"><div class="video">${player}</div>${v.credit ? `<figcaption>${v.credit}</figcaption>` : ""}</figure>
+  </div>
+</section>`;
+}
+LABS.forEach((v, i) => {
+  const pages = [[`/labs/${v.slug}/`, `${v.title} | Furst Media Live Labs for Everyone`]];
+  if (i === 0) pages.push(["/labs/", "Furst Media Live Labs for Everyone — free how-to videos"]);
+  for (const [url, title] of pages) {
+    fs.mkdirSync(path.join(OUT, url), { recursive: true });
+    fs.writeFileSync(path.join(OUT, url, "index.html"),
+      layout({ title, desc: v.summary, url, body: labsBody(v), image: media(v.slug, "jpg") }));
+    labUrls.push(url);
+  }
+});
+
 // 404 page in the new design
 fs.writeFileSync(path.join(OUT, "404.html"), layout({
   title: "Page not found | Furst Media Live", desc: "That page isn't here.", url: "/404",
@@ -194,7 +255,7 @@ fs.copyFileSync(path.join(ROOT, "src/worker.js"), path.join(wdir, "index.js"));
 
 // SEO files
 // /kupuna/ pages are served by the kupuna-tech-hui Worker (a route on this zone), not by this build.
-const urls = [...PAGES.map((p) => p[1]), "/story/", "/story/blog/", "/story/comment/", "/kupuna/", "/kupuna/zoom", "/kupuna/checklist"];
+const urls = [...PAGES.map((p) => p[1]), ...labUrls, "/story/", "/story/blog/", "/story/comment/", "/kupuna/", "/kupuna/zoom", "/kupuna/checklist"];
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
