@@ -145,12 +145,18 @@ function copyDir(src, dest, filter = () => true) {
   }
 }
 
+// Slim "back to the main site" bar for pages that keep their own design (same one the Kupuna Hui pages use).
+const HOME_STRIP = `<nav class="fm-strip" aria-label="Furst Media .Live"><a href="/"><img src="/logo-160.png" width="28" height="28" alt=""> Furst Media .Live home</a></nav>
+<style>.fm-strip{background:#0a2350;border-bottom:3px solid #f2b632;padding:.35rem 1rem;font:600 1rem/1.4 system-ui,sans-serif}.fm-strip a{color:#8fd0f5;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem}.fm-strip a:hover,.fm-strip a:focus{color:#f2b632;text-decoration:underline}@media print{.fm-strip{display:none}}</style>`;
+
 // Story pages used root paths; move them under /story/ (but leave /api/ alone).
 function rewriteStory(html) {
   return html
     .replace(/(href|src|action)="\/(?!\/|api\/|story\/)/g, '$1="/story/')
     .replace(/(["'(])https:\/\/furstmedia\.live\/(?!api\/|story\/|kupuna)/g, "$1https://furstmedia.live/story/")
-    .replace(/\bjim@furstmedia\.live\b/g, EMAIL); // one public contact address site-wide
+    .replace(/\bjim@furstmedia\.live\b/g, EMAIL) // one public contact address site-wide
+    // Last, so the link-rewriting above can't turn its href="/" into /story/.
+    .replace(/<body>/, `<body>\n${HOME_STRIP}`);
 }
 
 // ---------------- build ----------------
