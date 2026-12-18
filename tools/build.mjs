@@ -58,22 +58,22 @@ const PAGES = [
     "Big-business AI and HighLevel marketing skills for Puna and Hilo small businesses, at local island prices."],
   ["ai.html", "/ai/", "Local AI Help for Small Businesses | Furst Media Live",
     "Hands-on AI help for Pāhoa, Keaʻau and Hilo businesses: review replies, quotes, follow-up and posts. Free 30-minute sit-down."],
-  ["ai-websites.html", "/ai/websites/", "Websites & Automation | Furst Media Live",
-    "Fast, simple websites and automations for Big Island small businesses."],
+  ["ai-websites.html", "/ai/websites/", "Websites & Automation for Big Island Businesses | Furst Media Live",
+    "Fast, simple websites and automations for Puna, Hilo and Big Island small businesses, built and looked after locally from Pāhoa, Hawaiʻi."],
   ["ai-pricing.html", "/ai/pricing/", "Island Pricing | Furst Media Live",
     "Island-friendly pricing for AI help, websites and HighLevel marketing. Ask for a free quote."],
-  ["highlevel.html", "/highlevel/", "What HighLevel Does | Furst Media Live",
-    "HighLevel puts leads, follow-up, booking, reviews and texting in one place for a small business."],
+  ["highlevel.html", "/highlevel/", "What HighLevel Does for Small Businesses | Furst Media Live",
+    "HighLevel puts leads, follow-up, booking, reviews and texting in one place. Local HighLevel setup and coaching for Big Island small businesses."],
   ["highlevel-setup.html", "/highlevel/setup/", "Done-For-You HighLevel Setup | Furst Media Live",
     "Let Furst Media Live set up HighLevel for your business: funnels, forms, calendars and automations."],
   ["highlevel-training.html", "/highlevel/training/", "HighLevel Training & Coaching | Furst Media Live",
-    "Learn to run HighLevel yourself with patient, local, plain-English coaching."],
+    "Learn to run HighLevel yourself with patient, plain-English coaching from Furst Media Live in Pāhoa, Hawaiʻi."],
   ["videos.html", "/videos/", "Latest Videos — Story Behind the Story | Furst Media Live",
     "The newest episodes of Story Behind the Story: true history, told radio-style."],
   ["about.html", "/about/", "Meet James Furst | Furst Media Live",
     "Army medic, radio host, IT pro since 1980 — now bringing AI and marketing skills to Big Island businesses."],
   ["contact.html", "/contact/", "Contact & Free Quote | Furst Media Live",
-    `Call ${PHONE} or email ${EMAIL} for a free quote.`],
+    `Call ${PHONE} or email ${EMAIL} for a free quote on AI help, websites or HighLevel. Based in Pāhoa, serving Puna, Hilo and the Big Island.`],
 ];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -91,7 +91,28 @@ function menuHtml(current) {
   return `<nav class="menubar" aria-label="Main menu"><button class="menu-toggle" aria-expanded="false">☰ Menu</button><ul>${groups}</ul></nav>`;
 }
 
-function layout({ title, desc, url, body, image }) {
+// ---- structured data (schema.org JSON-LD): tells Google who/where the business is ----
+const YOUTUBE_CHANNEL = "https://www.youtube.com/@furstmedia1954";
+const BUSINESS = {
+  "@type": "ProfessionalService",
+  "@id": `${SITE}/#business`,
+  name: "Furst Media Live",
+  legalName: "FURSTMEDIA LIVE LLC",
+  url: `${SITE}/`,
+  logo: `${SITE}/icon-512.png`,
+  image: `${SITE}/og-image.png`,
+  description: "Big-business AI and HighLevel marketing skills for Puna and Hilo small businesses, at local island prices. Free how-to and safety videos, paid AI lessons and HighLevel setup.",
+  telephone: "+1-808-756-5848",
+  email: EMAIL,
+  address: { "@type": "PostalAddress", addressLocality: "Pāhoa", addressRegion: "HI", postalCode: "96778", addressCountry: "US" },
+  areaServed: ["Pāhoa, HI", "Keaʻau, HI", "Hilo, HI", "Puna District, HI", "Hawaiʻi County, HI"].map((name) => ({ "@type": "Place", name })),
+  founder: { "@type": "Person", name: "James Furst", url: `${SITE}/about/` },
+  knowsAbout: ["Artificial intelligence for small business", "HighLevel CRM", "Marketing automation", "Small business websites", "Computer safety"],
+  sameAs: [YOUTUBE_CHANNEL, "https://www.facebook.com/profile.php?id=61597556348294"],
+};
+const ldJson = (items) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": items }).replace(/</g, "\\u003c")}</script>`;
+
+function layout({ title, desc, url, body, image, schema = [] }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -119,6 +140,7 @@ ${image ? `<meta property="og:image" content="${SITE}${image}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/styles.css">
+${ldJson([BUSINESS, ...schema])}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -224,10 +246,23 @@ function labsBody(v) {
 LABS.forEach((v, i) => {
   const pages = [[`/labs/${v.slug}/`, `${v.title} | Furst Media Live Labs for Everyone`]];
   if (i === 0) pages.push(["/labs/", "Furst Media Live Labs for Everyone — free how-to videos"]);
+  // "2:42" -> "PT2M42S" (ISO 8601 duration, the format Google's video results expect)
+  const [mm, ss] = v.length.split(":").map(Number);
+  const video = {
+    "@type": "VideoObject",
+    name: v.title,
+    description: v.summary,
+    thumbnailUrl: `${SITE}${media(v.slug, "jpg")}`,
+    uploadDate: `${v.date}T08:00:00-10:00`,
+    duration: `PT${mm}M${ss}S`,
+    ...(v.youtube ? { embedUrl: `https://www.youtube.com/embed/${v.youtube}` } : { contentUrl: `${SITE}${media(v.slug, "mp4")}` }),
+    isAccessibleForFree: true,
+    publisher: { "@id": `${SITE}/#business` },
+  };
   for (const [url, title] of pages) {
     fs.mkdirSync(path.join(OUT, url), { recursive: true });
     fs.writeFileSync(path.join(OUT, url, "index.html"),
-      layout({ title, desc: v.summary, url, body: labsBody(v), image: media(v.slug, "jpg") }));
+      layout({ title, desc: v.summary, url, body: labsBody(v), image: media(v.slug, "jpg"), schema: [video] }));
     labUrls.push(url);
   }
 });
