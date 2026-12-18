@@ -108,7 +108,11 @@ const BUSINESS = {
   areaServed: ["Pāhoa, HI", "Keaʻau, HI", "Hilo, HI", "Puna District, HI", "Hawaiʻi County, HI"].map((name) => ({ "@type": "Place", name })),
   founder: { "@type": "Person", name: "James Furst", url: `${SITE}/about/` },
   knowsAbout: ["Artificial intelligence for small business", "HighLevel CRM", "Marketing automation", "Small business websites", "Computer safety"],
-  sameAs: [YOUTUBE_CHANNEL, "https://www.facebook.com/profile.php?id=61597556348294"],
+  sameAs: [
+    YOUTUBE_CHANNEL,
+    "https://www.facebook.com/profile.php?id=61597556348294",
+    "https://www.instagram.com/furstmedialive1/",
+  ],
 };
 const ldJson = (items) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": items }).replace(/</g, "\\u003c")}</script>`;
 
