@@ -9,6 +9,22 @@
   ],
   "videos": [
     {
+      "slug": "two-step-verification",
+      "youtube": "bMbffMVDaKA",
+      "title": "Buckle Up: Two-Step Verification",
+      "series": "Safe Computing · Episode 4",
+      "date": "2026-12-19",
+      "length": "3:02",
+      "summary": "Two-step verification is a seatbelt for your Google account: a crook needs your password AND your phone. Here's how to turn it on with an Android phone in about two minutes.",
+      "points": [
+        "Settings, then Google, then Manage your Google Account",
+        "Security & sign-in, then 2-Step Verification, then the blue Turn on button",
+        "\"Trying to sign in?\" Yes if it's you; No if it isn't, then change your password",
+        "Print your backup codes. No real company will ever call and ask you to read them a code"
+      ],
+      "credit": "Music: “Easy Lemon” Kevin MacLeod (incompetech.com), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>."
+    },
+    {
       "slug": "free-virus-scan",
       "youtube": "jcU_sWm6sH8",
       "title": "Your Free Virus Scan",

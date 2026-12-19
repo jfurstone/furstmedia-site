@@ -231,15 +231,21 @@ function labsBody(v) {
   const player = v.youtube
     ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
     : `<video controls preload="metadata" playsinline poster="${media(v.slug, "jpg")}"><source src="${media(v.slug, "mp4")}" type="video/mp4">Your browser can't play this video. <a href="${media(v.slug, "mp4")}">Download it</a> instead.</video>`;
-  const list = LABS.map((o) => `<li><a href="/labs/${o.slug}/"${o.slug === v.slug ? ' aria-current="page"' : ""}><b>${esc(o.title)}</b><small>${esc(o.series)} · ${esc(o.length)}</small></a></li>`).join("");
+  // Episode picker across the top of the panel (newest first). "Safe Computing · Episode 3" -> "Episode 3".
+  const list = LABS.map((o) => {
+    const ep = o.series.split("·").pop().trim();
+    return `<li><a href="/labs/${o.slug}/"${o.slug === v.slug ? ' aria-current="page"' : ""}><small>${esc(ep)} · ${esc(o.length)}</small><b>${esc(o.title)}</b></a></li>`;
+  }).join("");
   return `<section class="labs split">
-  <div class="labs-info">
+  <nav class="labs-eps" aria-label="All lab videos">
     <p class="labs-tag">Furst Media Live Labs <span>for Everyone</span></p>
+    <ul class="labs-list">${list}</ul>
+  </nav>
+  <div class="labs-info">
     <p class="eyebrow">${esc(v.series)} · ${esc(v.length)}</p>
     <h1>${esc(v.title)}</h1>
     <p class="lead">${esc(v.summary)}</p>
     <ul class="labs-points">${v.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-    <div class="labs-more"><h2>All lab videos</h2><ul class="labs-list">${list}</ul></div>
     <p class="labs-ask">Free to watch and share. Stuck on something? <a href="/contact/">Ask a tech question</a>.</p>
   </div>
   <div class="media-col">
