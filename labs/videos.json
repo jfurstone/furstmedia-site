@@ -9,6 +9,22 @@
   ],
   "videos": [
     {
+      "slug": "youre-the-driver",
+      "youtube": "CVm0plCoAgw",
+      "title": "You're the Driver",
+      "series": "Safe Computing · Episode 2",
+      "date": "2026-12-18",
+      "length": "5:19",
+      "summary": "You drive a 4,000-pound car carefully every day without anyone reminding you. The same rules of the road keep you safe online, too.",
+      "points": [
+        "Blind curves and bad weather: don't click what you can't see, slow down when rushed",
+        "Never hand over your keys: no real company asks you to read them a code",
+        "Seatbelt, oil changes, insurance: two-step verification, updates, backups",
+        "Had an accident? Act fast, tell someone, report it at ReportFraud.ftc.gov"
+      ],
+      "credit": "Photos: Wikimedia Commons and Openverse contributors (CC BY, CC BY-SA, CC0). Full credits are in the <a href=\"https://youtu.be/CVm0plCoAgw\" target=\"_blank\" rel=\"noopener\">YouTube description</a>."
+    },
+    {
       "slug": "virus-warning-is-fake",
       "youtube": "CfR04FZIiac",
       "title": "That Virus Warning Is Fake",
