@@ -9,6 +9,22 @@
   ],
   "videos": [
     {
+      "slug": "free-virus-scan",
+      "youtube": "jcU_sWm6sH8",
+      "title": "Your Free Virus Scan",
+      "series": "Safe Computing · Episode 3",
+      "date": "2026-12-19",
+      "length": "2:54",
+      "summary": "Your Windows computer already has a free virus scanner built in. No downloads, no credit card, no pop-ups. Here's where it lives and how to run a scan, step by step.",
+      "points": [
+        "Open Windows Security from the Start menu and read the dashboard: green check means you're good",
+        "Run a Quick scan. \"No current threats\" is what you want; if it finds something, click Start actions",
+        "Full scan overnight, Offline scan for stubborn problems, and check for updates",
+        "The real Windows Security never pops up in your browser, shows a phone number, or asks you to pay"
+      ],
+      "credit": "Music: “Easy Lemon” Kevin MacLeod (incompetech.com), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>."
+    },
+    {
       "slug": "youre-the-driver",
       "youtube": "CVm0plCoAgw",
       "title": "You're the Driver",
