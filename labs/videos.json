@@ -9,6 +9,22 @@
   ],
   "videos": [
     {
+      "slug": "two-factor-iphone",
+      "youtube": "4muiy0Qihfw",
+      "title": "Buckle Up on iPhone: Two-Factor Authentication",
+      "series": "Safe Computing · Episode 5",
+      "date": "2026-12-19",
+      "length": "3:02",
+      "summary": "Apple calls it two-factor authentication: a seatbelt for your Apple Account, so a crook needs your password AND your iPhone. On most iPhones it's already on. Here's how to check in about two minutes.",
+      "points": [
+        "Settings, then tap your name, then Sign-In & Security",
+        "Two-Factor Authentication should say On. If it says Off, tap it and turn it on",
+        "\"Sign In Requested\": Allow if it's you; Don't Allow if it isn't, then change your password",
+        "Add a recovery contact. Apple will never call and ask you to read them a code"
+      ],
+      "credit": "Music: “Easy Lemon” Kevin MacLeod (incompetech.com), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>."
+    },
+    {
       "slug": "two-step-verification",
       "youtube": "bMbffMVDaKA",
       "title": "Buckle Up: Two-Step Verification",
