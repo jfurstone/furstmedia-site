@@ -213,6 +213,23 @@ p { margin: 0 0 .6rem; line-height: 1.5; }
 .labs-list a:hover, .labs-list a:focus { background: rgba(143,208,245,.2); }
 .labs-list a[aria-current="page"] { border-top-color: var(--sun); background: rgba(244,179,36,.16); }
 .labs-list small { color: #a9c4da; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .15rem; }
+/* "More videos": the last tile opens a drop-down of older episodes */
+.labs-more { position: relative; }
+.labs-more details, .labs-more summary { height: 100%; }
+.labs-more summary {
+  list-style: none; cursor: pointer; display: flex; flex-direction: column; padding: .5rem 2.2rem .5rem .85rem; border-radius: 10px;
+  background: rgba(143,208,245,.10); border-top: 4px solid transparent; color: #fff; line-height: 1.25; position: relative;
+}
+.labs-more summary::-webkit-details-marker { display: none; }
+.labs-more summary::after { content: "▾"; position: absolute; right: .8rem; top: 50%; transform: translateY(-50%); color: var(--sun); font-size: 1.1rem; }
+.labs-more details[open] summary::after { content: "▴"; }
+.labs-more summary:hover, .labs-more summary:focus-visible { background: rgba(143,208,245,.2); }
+.labs-more summary[aria-current="page"] { border-top-color: var(--sun); background: rgba(244,179,36,.16); }
+.labs-more ul {
+  list-style: none; margin: .35rem 0 0; padding: .4rem; display: grid; gap: .4rem;
+  position: absolute; z-index: 20; left: 0; right: 0; min-width: 260px;
+  background: #0d2a52; border: 1px solid rgba(143,208,245,.3); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,.5);
+}
 .labs-ask { margin: auto 0 0; padding-top: .7rem; color: #c9ddec; font-size: .95rem; }
 .labs-ask a, .labs figcaption a { color: var(--sun); }
 .labs .media-col { flex-direction: column; justify-content: center; }
@@ -226,6 +243,8 @@ p { margin: 0 0 .6rem; line-height: 1.5; }
 .labs figcaption { margin-top: .5rem; font-size: .8rem; color: #a9c4da; }
 @media (max-width: 900px) {
   .labs-eps { order: -2; }                         /* phones: episode list, then the video, then the words */
+  .labs-more ul { position: static; box-shadow: none; min-width: 0; }   /* phones: older episodes open in place, pushing the page down */
+  .labs-more details, .labs-more summary { height: auto; }
   .labs .media-col { order: -1; height: auto; }
   .labs-info { overflow: visible; }
 }

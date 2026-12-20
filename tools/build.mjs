@@ -232,10 +232,22 @@ function labsBody(v) {
     ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
     : `<video controls preload="metadata" playsinline poster="${media(v.slug, "jpg")}"><source src="${media(v.slug, "mp4")}" type="video/mp4">Your browser can't play this video. <a href="${media(v.slug, "mp4")}">Download it</a> instead.</video>`;
   // Episode picker across the top of the panel (newest first). "Safe Computing · Episode 3" -> "Episode 3".
-  const list = LABS.map((o) => {
+  // The newest LABS_TABS episodes are tabs; older ones sit in a "More videos" drop-down as the last tile,
+  // so the row stays one line however many episodes there are.
+  const LABS_TABS = 4;
+  const item = (o) => {
     const ep = o.series.split("·").pop().trim();
     return `<li><a href="/labs/${o.slug}/"${o.slug === v.slug ? ' aria-current="page"' : ""}><small>${esc(ep)} · ${esc(o.length)}</small><b>${esc(o.title)}</b></a></li>`;
-  }).join("");
+  };
+  const older = LABS.slice(LABS_TABS);
+  const here = older.find((o) => o.slug === v.slug);   // viewing an older episode: the More tile names it
+  const more = older.length
+    ? `<li class="labs-more"><details>
+        <summary${here ? ' aria-current="page"' : ""}><small>${here ? esc(here.series.split("·").pop().trim()) + " · " + esc(here.length) : `${older.length} older`}</small><b>${here ? esc(here.title) : "More videos"}</b></summary>
+        <ul>${older.map(item).join("")}</ul>
+      </details></li>`
+    : "";
+  const list = LABS.slice(0, LABS_TABS).map(item).join("") + more;
   return `<section class="labs split">
   <nav class="labs-eps" aria-label="All lab videos">
     <p class="labs-tag">Furst Media Live Labs <span>for Everyone</span></p>
