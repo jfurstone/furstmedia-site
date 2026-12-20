@@ -9,6 +9,22 @@
   ],
   "videos": [
     {
+      "slug": "ransomware",
+      "youtube": "owkJL53rOrc",
+      "title": "Ransomware: Lock the Crooks Out",
+      "series": "Safe Computing · Episode 6",
+      "date": "2026-12-19",
+      "length": "3:53",
+      "summary": "Ransomware locks up your photos and papers, then demands money. Here's how to keep it out, and how to make a backup it can never touch: one that lives in a drawer.",
+      "points": [
+        "Don't open surprises, keep Windows Security on, and keep Windows up to date",
+        "Back up: plug in a USB drive, copy Documents and Pictures, then paste them on the drive",
+        "Eject, unplug, and keep it in a drawer. A plugged-in backup gets locked too. Once a month",
+        "If it happens: don't pay, Wi-Fi off, shut down, call someone you trust, report it at ic3.gov"
+      ],
+      "credit": "Music: “Easy Lemon” Kevin MacLeod (incompetech.com), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>."
+    },
+    {
       "slug": "two-factor-iphone",
       "youtube": "4muiy0Qihfw",
       "title": "Buckle Up on iPhone: Two-Factor Authentication",
