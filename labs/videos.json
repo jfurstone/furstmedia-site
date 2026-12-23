@@ -9,6 +9,22 @@
   ],
   "videos": [
     {
+      "slug": "false-alarms",
+      "youtube": "m_XGlncaJWk",
+      "title": "False Alarms: When Your Antivirus Gets It Wrong",
+      "series": "Safe Computing · Episode 7",
+      "date": "2026-12-23",
+      "length": "3:38",
+      "summary": "Your antivirus is like a smoke alarm: sometimes there's a fire, and sometimes it's just toast. Here's how to tell the difference, and three questions to ask before you let anything out of the box.",
+      "points": [
+        "In your web browser, with a phone number, or asking for money? It's a fake. Close it",
+        "Check for real: open Windows Security yourself and click Protection history",
+        "Ask: Did I go looking for this? Is it from the company's own website? Do they say it's a false alarm?",
+        "Any \"no,\" or not sure? Leave it locked up. And never turn your antivirus off"
+      ],
+      "credit": "Music: “Easy Lemon” Kevin MacLeod (incompetech.com), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>."
+    },
+    {
       "slug": "ransomware",
       "youtube": "owkJL53rOrc",
       "title": "Ransomware: Lock the Crooks Out",
