@@ -16,7 +16,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "site");
 const STORY_SRC = process.env.STORY_SRC || "C:/Users/furst/harvey-radio/website";
 const SITE = "https://furstmedia.live";
-const PHONE = "808-756-5848";
 const EMAIL = "admin@furstmedia.live";
 const YT = "https://www.youtube.com/@furstmedia1954";
 
@@ -73,7 +72,7 @@ const PAGES = [
   ["about.html", "/about/", "Meet James Furst | Furst Media Live",
     "Army medic, radio host, IT pro since 1980 — now bringing AI and marketing skills to Big Island businesses."],
   ["contact.html", "/contact/", "Contact & Free Quote | Furst Media Live",
-    `Call ${PHONE} or email ${EMAIL} for a free quote on AI help, websites or HighLevel. Based in Pāhoa, serving Puna, Hilo and the Big Island.`],
+    `Email ${EMAIL} for a free quote on AI help, websites or HighLevel. Based in Pāhoa, serving Puna, Hilo and the Big Island.`],
 ];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -102,7 +101,6 @@ const BUSINESS = {
   logo: `${SITE}/icon-512.png`,
   image: `${SITE}/og-image.png`,
   description: "Big-business AI and HighLevel marketing skills for Puna and Hilo small businesses, at local island prices. Free how-to and safety videos, paid AI lessons and HighLevel setup.",
-  telephone: "+1-808-756-5848",
   email: EMAIL,
   address: { "@type": "PostalAddress", addressLocality: "Pāhoa", addressRegion: "HI", postalCode: "96778", addressCountry: "US" },
   areaServed: ["Pāhoa, HI", "Keaʻau, HI", "Hilo, HI", "Puna District, HI", "Hawaiʻi County, HI"].map((name) => ({ "@type": "Place", name })),
@@ -159,7 +157,7 @@ ${body.trim()}
 </main>
 <footer class="foot">
   <span>© ${new Date().getFullYear()} FURSTMEDIA LIVE LLC · Pāhoa, Hawaiʻi</span>
-  <span><a href="tel:+18087565848">${PHONE}</a> · <a href="mailto:${EMAIL}">${EMAIL}</a></span>
+  <span><a href="mailto:${EMAIL}">${EMAIL}</a></span>
 </footer>
 <script src="/nav.js" defer></script>
 </body>
@@ -168,7 +166,7 @@ ${body.trim()}
 }
 
 function fill(text) {
-  return text.replaceAll("{{PHONE}}", PHONE).replaceAll("{{EMAIL}}", EMAIL).replaceAll("{{YT}}", YT);
+  return text.replaceAll("{{EMAIL}}", EMAIL).replaceAll("{{YT}}", YT);
 }
 
 function copyDir(src, dest, filter = () => true) {
